@@ -58,7 +58,7 @@ The core uses a light form of CQRS: use cases that change something (commands) a
 
 ## Driven Adapters
 
-- Discord adapter (`adapters/driven/discord/`): implements `VoicePlatform` with discord.py. It is kept apart from the event handlers in `adapters/driving/discord/`, even though both use discord.py. A channel it creates gets its category's permission overwrites, except that nobody else may set its status (see Features.md, feature 10) and everyone else must use push-to-talk (feature 1a).
+- Discord adapter (`adapters/driven/discord/`): implements `VoicePlatform` with discord.py. It is kept apart from the event handlers in `adapters/driving/discord/`, even though both use discord.py. A channel it creates gets its category's permission overwrites, except that nobody else may set its status (see Features.md, feature 10).
 - SQLite adapter (`adapters/driven/sqlite/`): implements `ChannelRepository` with aiosqlite, and owns the schema (`dbscript.sql`). It must be replaceable with a Postgres adapter without any change to the core.
 - Memory adapter (`adapters/driven/memory/`): implements `MutedGuests`, `UnnamedChannels` and `PomodoroTimers` in memory, so a restart forgets muted guests, the channels waiting for a name and the pomodoro timers (see Data Ownership).
 
@@ -110,7 +110,7 @@ bot/
   adapters/
     driving/
       discord/      # event handlers, and the UseCases the client is given
-        ui/         # create_channel.py, host_controls.py, coworking.py, push_to_talk.py, countdown.py, messages.py
+        ui/         # create_channel.py, host_controls.py, coworking.py, countdown.py, messages.py
     driven/
       discord/      # VoicePlatform implementation
       sqlite/       # ChannelRepository implementation, dbscript.sql

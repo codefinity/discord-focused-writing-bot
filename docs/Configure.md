@@ -19,7 +19,7 @@ You need the **Manage Server** permission on the server.
 Open this link, with your Application ID in place of `APPLICATION_ID`:
 
 ```
-https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot&permissions=281475300740112
+https://discord.com/oauth2/authorize?client_id=APPLICATION_ID&scope=bot&permissions=281475267185680
 ```
 
 Choose your server, leave every permission ticked, and click **Authorize**. If you will have trigger channels in several servers, open the link once for each server.
@@ -36,7 +36,6 @@ The number at the end of the link grants exactly the permissions below. If you b
 | Manage Roles | Changing who can join when the host locks or unlocks a channel, or hands a locked channel to a guest, and stopping members from changing a new channel's status. Channel settings call this **Manage Permissions**. |
 | Move Members | Moving the host into the new channel, and kicking guests |
 | Mute Members | Muting and unmuting guests |
-| Use Voice Activity | Making everyone use push-to-talk in the channels it creates. Discord only lets the bot deny a permission it holds, so the bot keeps it itself. |
 | Set Voice Channel Status | Denying it to everyone else in the channels it creates, so that nobody can change the status under the channel's name. Discord only lets the bot deny a permission it holds. |
 
 Discord creates a role named after the bot that holds these permissions. Don't remove the permissions from that role. The bot doesn't need **Administrator**, so don't give it that.

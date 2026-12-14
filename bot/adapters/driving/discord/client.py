@@ -27,7 +27,6 @@ from bot.adapters.driving.discord.ui.coworking import (
     redraw_pomodoro,
 )
 from bot.adapters.driving.discord.ui.host_controls import HostControlsView
-from bot.adapters.driving.discord.ui.push_to_talk import PushToTalkHelpView, post_push_to_talk_card
 from bot.adapters.driving.discord.rate_limits import refuse_early_only_when_exhausted
 from bot.adapters.driving.discord.ui.messages import creation_failure, creation_refusal
 from bot.adapters.driving.discord.use_cases import UseCases
@@ -105,14 +104,12 @@ class TempVoiceClient(discord.Client):
         self._use_cases = use_cases
 
     async def setup_hook(self) -> None:
-        # Handle clicks on every control panel, naming prompt, push-to-talk
-        # card, co-working message and pomodoro timer, including those
-        # posted before a restart.
+        # Handle clicks on every control panel, naming prompt, co-working
+        # message and pomodoro timer, including those posted before a restart.
         self.add_view(HostControlsView())
         self.add_dynamic_items(PomodoroButton, LongSprintButton, ShowTimerButton)
         self.add_view(PomodoroTimerView())
         self.add_view(NamingPromptView())
-        self.add_view(PushToTalkHelpView())
 
     async def on_ready(self) -> None:
         for channel_id in sorted(self.trigger_channel_ids):
@@ -214,7 +211,6 @@ class TempVoiceClient(discord.Client):
             if not isinstance(channel, discord.VoiceChannel):
                 raise LookupError(f"Voice channel {channel_id} not found")
             await self._post_bug_report_reminder(channel)
-            await self._post_push_to_talk_card(channel)
             prompt = await post_naming_prompt(channel, member, deadline)
         except (discord.HTTPException, LookupError):
             log.exception(
@@ -244,16 +240,6 @@ class TempVoiceClient(discord.Client):
             await post_bug_report_reminder(channel, report_channel.id)
         except discord.HTTPException:
             log.warning("Could not post the bug report reminder in channel %s", channel.id, exc_info=True)
-
-    async def _post_push_to_talk_card(self, channel: discord.VoiceChannel) -> None:
-        """Tell the channel's members that it uses push-to-talk, with a button for the setup help.
-
-        A failure is only logged, so the naming prompt still follows.
-        """
-        try:
-            await post_push_to_talk_card(channel)
-        except discord.HTTPException:
-            log.warning("Could not post the push-to-talk card in channel %s", channel.id, exc_info=True)
 
     async def _offer_coworking(self, member: discord.Member, channel: discord.VoiceChannel) -> None:
         """Post a co-working message for a member who joined a co-working channel, mentioning them."""

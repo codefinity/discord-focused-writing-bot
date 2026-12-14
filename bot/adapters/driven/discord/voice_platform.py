@@ -232,16 +232,18 @@ def _new_channel_overwrites(
 
     discord.py creates channels with no permission overwrites, so a channel in
     a private category would be visible to everyone: the category's are
-    copied. Two permissions are then denied to @everyone and to every role and
-    member the category names, the host included (the user's choices):
-    - Set Voice Channel Status, so nobody can change the status Discord shows
-      under the channel's name (the bot sets none at present);
-    - Use Voice Activity, so everyone joins silent and talks only while holding
-      their push-to-talk key.
-    Both are allowed to the bot's own member, whose overwrite beats its roles',
-    because Discord refuses an overwrite edit that sets a permission the bot
-    lacks in the channel. Discord does not apply overwrites to members with
-    Administrator.
+    copied. Set Voice Channel Status is then denied to @everyone and to every
+    role and member the category names, the host included (the user's choice),
+    so nobody can change the status Discord shows under the channel's name (the
+    bot sets none at present). It is allowed to the bot's own member, whose
+    overwrite beats its roles', because Discord refuses an overwrite edit that
+    sets a permission the bot lacks in the channel. Discord does not apply
+    overwrites to members with Administrator.
+
+    Use Voice Activity is left as the category sets it (the user's choice).
+    Denying it made members use push-to-talk, but Discord then switched their
+    own Input Mode to Push to Talk for every channel and server, and kept it
+    after they left.
     """
     source: Overwrites = category.overwrites if category is not None else {}
     # Copies, so the category's own overwrites are never changed.
@@ -251,9 +253,9 @@ def _new_channel_overwrites(
     }
     for target in [guild.default_role, *overwrites]:
         if target.id != guild.me.id:
-            _set_permissions(overwrites, target, set_voice_channel_status=False, use_voice_activation=False)
+            _set_permissions(overwrites, target, set_voice_channel_status=False)
     bot = _target_with_id(overwrites, guild.me.id) or guild.me
-    _set_permissions(overwrites, bot, set_voice_channel_status=True, use_voice_activation=True)
+    _set_permissions(overwrites, bot, set_voice_channel_status=True)
     return overwrites
 
 
